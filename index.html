@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Azad High School - Helper Shuffle Quest</title>
+    <style>
+        :root {
+            --primary: #FF5722;
+            --secondary: #4CAF50;
+            --bg: #E3F2FD;
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            touch-action: manipulation;
+        }
+
+        header {
+            text-align: center;
+            background: var(--primary);
+            color: white;
+            width: 95%;
+            max-width: 600px;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 6px 0 #bf360c;
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .helper-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 25px;
+            border: 4px solid #FFC107;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .helper-title {
+            font-size: 1.3rem;
+            color: #5d4037;
+            margin-bottom: 12px;
+            display: block;
+            font-weight: bold;
+        }
+
+        .display-area {
+            font-size: 2.2rem;
+            letter-spacing: 5px;
+            min-height: 65px;
+            background: #f9f9f9;
+            border: 2px dashed #ddd;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            text-transform: uppercase;
+        }
+
+        .success {
+            background: #C8E6C9 !important;
+            border: 2px solid #4CAF50 !important;
+            color: #2E7D32 !important;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .button-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .letter-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            background: #2196F3;
+            color: white;
+            box-shadow: 0 4px 0 #1565C0;
+            cursor: pointer;
+        }
+
+        .letter-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1565C0;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .reset-btn {
+            background: #f44336;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #b71c1c;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            background: #263238;
+            color: white;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        footer a { color: #FFEB3B; text-decoration: none; font-size: 0.9rem; margin: 5px; display: inline-block; }
+        
+        .admission-box {
+            background: var(--secondary);
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .admission-box a { color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Azad High School</h1>
+        <h2>EVS: Our Helpers Game</h2>
+        <p style="margin:5px 0 0; font-size: 0.9rem;">Tap letters to spell the word!</p>
+    </header>
+
+    <div class="game-container" id="master-container">
+        </div>
+
+    <footer>
+        <p>© Azad High School Practice Portal</p>
+        <a href="https://www.facebook.com/AzadHighSchool" target="_blank">FB Page</a> | 
+        <a href="https://www.instagram.com/azad.highschool/" target="_blank">Instagram</a>
+        <div class="admission-box">
+            <a href="https://azad.maysanindia.com/admission" target="_blank">ADMISSION OPEN CLICK HERE</a>
+        </div>
+    </footer>
+
+    <script>
+        // Configuration: Helpers and their clues
+        const helperData = [
+            { name: "DOCTOR", clue: "Who treats us when we are sick?" },
+            { name: "NURSE", clue: "Who takes care of patients in hospital?" },
+            { name: "COBBLER", clue: "Who mends our broken shoes?" },
+            { name: "POSTMAN", clue: "Who brings letters to our home?" },
+            { name: "TAILOR", clue: "Who stitches our beautiful clothes?" }
+        ];
+
+        // Shuffle function (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function createGame() {
+            const container = document.getElementById('master-container');
+            container.innerHTML = ''; // Clear existing content
+
+            // 1. Shuffle the order of the helper questions
+            const shuffledHelpers = shuffleArray([...helperData]);
+
+            shuffledHelpers.forEach((helper) => {
+                const card = document.createElement('div');
+                card.className = 'helper-card';
+                
+                // Create ID safe for HTML
+                const helperID = helper.name;
+
+                // 2. Shuffle the letters of the specific word
+                const shuffledLetters = shuffleArray(helper.name.split(''));
+
+                card.innerHTML = `
+                    <span class="helper-title">${helper.clue}</span>
+                    <div id="disp-${helperID}" class="display-area"></div>
+                    <div class="button-grid" id="btns-${helperID}"></div>
+                    <div class="controls">
+                        <button class="reset-btn" onclick="resetWord('${helperID}')">Reset</button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+
+                // Add letter buttons
+                const btnContainer = document.getElementById(`btns-${helperID}`);
+                shuffledLetters.forEach(char => {
+                    const btn = document.createElement('button');
+                    btn.className = 'letter-btn';
+                    // Random color for each button
+                    const colors = ['#2196F3', '#E91E63', '#9C27B0', '#FF9800', '#4CAF50'];
+                    btn.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    btn.style.boxShadow = `0 4px 0 rgba(0,0,0,0.2)`;
+                    
+                    btn.innerText = char;
+                    btn.onclick = () => {
+                        const display = document.getElementById(`disp-${helperID}`);
+                        if (display.innerText.length < helper.name.length) {
+                            display.innerText += char;
+                            checkStatus(helper.name);
+                        }
+                    };
+                    btnContainer.appendChild(btn);
+                });
+            });
+        }
+
+        function checkStatus(word) {
+            const display = document.getElementById(`disp-${word}`);
+            if (display.innerText === word) {
+                display.classList.add('success');
+                display.innerText = "🌟 " + word + " 🌟";
+            } else if (display.innerText.length === word.length) {
+                // Incorrect attempt feedback
+                display.style.backgroundColor = "#FFEBEE";
+                setTimeout(() => {
+                    display.style.backgroundColor = "#f9f9f9";
+                }, 500);
+            }
+        }
+
+        function resetWord(word) {
+            const display = document.getElementById(`disp-${word}`);
+            display.innerText = "";
+            display.classList.remove('success');
+        }
+
+        // Initialize on load
+        window.onload = createGame;
+    </script>
+</body>
+</html>
